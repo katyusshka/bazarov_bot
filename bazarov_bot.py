@@ -1,9 +1,11 @@
 import telebot
 import random
+import os
+from flask import Flask, request
 
-TOKEN = "9267823928:AAF3p0bM6_lNeHosJFO0PAuqOa9Pi7Jqil4"
-
+TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "9267823928:AAGDCVNuSuStJgklmFNZxEq1ZS01ccd5b0Q")
 bot = telebot.TeleBot(TOKEN)
+app = Flask(__name__)
 
 QUOTES = {
     "любовь": [
@@ -92,5 +94,21 @@ def answer(message):
     else:
         bot.reply_to(message, "«А что, по-вашему, не всё равно?»")
 
-print("Бот запущен...")
-bot.infinity_polling()
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    update = telebot.types.Update.de_json(request.get_data().decode('utf-8'))
+    bot.process_new_updates([update])
+    return "ok", 200
+
+@app.route('/')
+def health():
+    return "Bot is running", 200
+
+WEBHOOK_URL = os.environ.get("WEBHOOK_URL")
+if WEBHOOK_URL:
+    bot.remove_webhook()
+    bot.set_webhook(url=f"{WEBHOOK_URL}/webhook")
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
