@@ -81,8 +81,7 @@ def find_topic(text):
 def send_welcome(message):
     bot.reply_to(
         message,
-        "Я — Базаров. Спроси меня о чём-нибудь.\n"
-        "Темы: любовь, искусство, природа, нигилизм, наука, общество, воспитание, родители."
+        
     )
 
 @bot.message_handler(func=lambda message: True)
